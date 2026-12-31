@@ -132,22 +132,31 @@ class MainTest(unittest.TestCase):
         self.addCleanup(os.unlink, handle.name)
         return handle.name
 
+    def state_file(self):
+        handle = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
+        handle.close()
+        os.unlink(handle.name)
+        self.addCleanup(lambda: os.path.exists(handle.name) and os.unlink(handle.name))
+        return handle.name
+
     def test_exit_zero_when_up(self):
-        self.assertEqual(uptime.main(["--targets", self.targets_file("/ok")]), 0)
+        args = ["--targets", self.targets_file("/ok"), "--state", self.state_file()]
+        self.assertEqual(uptime.main(args), 0)
 
     def test_fail_on_down_exits_one(self):
-        code = uptime.main(["--targets", self.targets_file("/bad"), "--fail-on-down"])
-        self.assertEqual(code, 1)
+        args = ["--targets", self.targets_file("/bad"), "--state", self.state_file(), "--fail-on-down"]
+        self.assertEqual(uptime.main(args), 1)
 
     def test_down_without_the_flag_still_exits_zero(self):
-        self.assertEqual(uptime.main(["--targets", self.targets_file("/bad")]), 0)
+        args = ["--targets", self.targets_file("/bad"), "--state", self.state_file()]
+        self.assertEqual(uptime.main(args), 0)
 
     def test_broken_targets_file_exits_two(self):
         handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
         handle.write("not json")
         handle.close()
         self.addCleanup(os.unlink, handle.name)
-        self.assertEqual(uptime.main(["--targets", handle.name]), 2)
+        self.assertEqual(uptime.main(["--targets", handle.name, "--state", self.state_file()]), 2)
 
 
 def free_port():
