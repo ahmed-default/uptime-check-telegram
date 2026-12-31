@@ -62,6 +62,7 @@ run_check "1. the page is up: the first run only remembers it"
 stop_page
 run_check "2. the page is gone: one alert"
 run_check "3. still gone: nothing, which is the whole point"
+sleep 3
 start_page
 run_check "4. the page is back: one recovery alert"
 stop_page
