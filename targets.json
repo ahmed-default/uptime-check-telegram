@@ -1,0 +1,6 @@
+{
+  "targets": [
+    { "name": "example", "url": "https://example.com/", "expect": 200 },
+    { "name": "github-api", "url": "https://api.github.com/", "expect": 200 }
+  ]
+}
