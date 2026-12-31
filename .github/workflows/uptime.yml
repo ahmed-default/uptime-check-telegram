@@ -1,0 +1,42 @@
+name: uptime
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: run the tests
+        run: python -m unittest discover -s tests -v
+
+  real-check:
+    name: a real check on the runner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: check two real sites
+        run: python uptime.py --targets targets.json --fail-on-down | tee check.txt
+      - name: write the summary
+        if: always()
+        run: |
+          {
+            echo '### Real check'
+            echo ''
+            echo '```'
+            cat check.txt 2>/dev/null || echo 'the check did not produce output'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
